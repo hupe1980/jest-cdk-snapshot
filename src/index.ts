@@ -80,7 +80,7 @@ export type Options = StageSynthesisOptions & {
 const currentVersionRegex = /^(.+CurrentVersion[0-9A-F]{8})[0-9a-f]{32}$/;
 const pipelineCdkAssetsRegex =
   /cdk-assets\s+--path\s+\\"([^\\/]+)\/.+?assets\.json\\"\s+--verbose\s+publish\s+\\"(.+?)\\"/g;
-const matchRegionInAssetRegex = /:(.*)$/;
+const matchRegionInAssetRegex = /:(\w+-\w+)(?:-\w+)?$/;
 
 export const toMatchCdkSnapshot = function (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
