@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: ["18", "20"]
+        node: ["20", "24"]
     name: Node ${{ matrix.node }} build
     steps:
       - uses: actions/checkout@v4
@@ -26,3 +26,6 @@ jobs:
         run: yarn test
       - name: Build
         run: yarn build
+      - name: Test packed package with Jest and Vitest
+        if: matrix.node == '24'
+        run: npm run test:package
