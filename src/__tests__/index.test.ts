@@ -21,6 +21,7 @@ import {
   CodePipelineSource,
   ShellStep,
 } from "aws-cdk-lib/pipelines";
+import { convertStack } from "../normalize";
 
 test("default setup", () => {
   const stack = new Stack();
@@ -219,6 +220,37 @@ test("tags should not be included if skipped", () => {
 
   expect(stack).toMatchCdkSnapshot({
     ignoreTags: true,
+  });
+});
+
+test("pipeline cdk-assets masks legacy quoted commands", () => {
+  const stack = new Stack();
+  const command =
+    'cdk-assets --path "assembly-App/Stack.assets.json" --verbose publish "asset-hash:123456789012-us-east-1"';
+  new CfnResource(stack, "Publisher", {
+    type: "AWS::CodeBuild::Project",
+    properties: {
+      Source: { Type: "NO_SOURCE", BuildSpec: JSON.stringify([command]) },
+    },
+  });
+
+  const template = convertStack(
+    stack,
+    { ignorePipelineAssets: true },
+    () => undefined,
+  );
+
+  expect(template).toMatchObject({
+    Resources: {
+      Publisher: {
+        Properties: {
+          Source: {
+            BuildSpec:
+              '["cdk-assets --path "<assembly-App>" --verbose publish "123456789012-us-east-1""]',
+          },
+        },
+      },
+    },
   });
 });
 

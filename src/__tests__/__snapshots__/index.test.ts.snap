@@ -277,6 +277,9 @@ exports[`ignore current version 1`] = `
       "Type": "AWS::Lambda::Alias",
     },
     "FunctionCurrentVersion4E2B2261xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": {
+      "Metadata": {
+        "aws:cdk:do-not-refactor": true,
+      },
       "Properties": {
         "FunctionName": {
           "Ref": "Function76856677",
@@ -373,6 +376,7 @@ exports[`pipeline cdk-assets should be ignored 1`] = `
           },
           "Type": "S3",
         },
+        "PipelineType": "V1",
         "RestartExecutionOnUpdate": true,
         "RoleArn": {
           "Fn::GetAtt": [
@@ -500,7 +504,7 @@ exports[`pipeline cdk-assets should be ignored 1`] = `
                     "Name": "Synth_Output",
                   },
                 ],
-                "Name": "FileAsset1",
+                "Name": "Function_Code",
                 "RoleArn": {
                   "Fn::GetAtt": [
                     "CodePipelineCodeBuildActionRole5942A84B",
@@ -759,7 +763,7 @@ exports[`pipeline cdk-assets should be ignored 1`] = `
         "Cache": {
           "Type": "NO_CACHE",
         },
-        "Description": "Pipeline step Default/Pipeline/Assets/FileAsset1",
+        "Description": "Pipeline step Default/Pipeline/Assets/Function_Code",
         "EncryptionKey": "alias/aws/s3",
         "Environment": {
           "ComputeType": "BUILD_GENERAL1_SMALL",
@@ -780,7 +784,7 @@ exports[`pipeline cdk-assets should be ignored 1`] = `
   "phases": {
     "install": {
       "commands": [
-        "npm install -g cdk-assets@2"
+        "npm install -g cdk-assets@latest"
       ]
     },
     "build": {
@@ -804,28 +808,6 @@ exports[`pipeline cdk-assets should be ignored 1`] = `
               "Effect": "Allow",
               "Principal": {
                 "Service": "codebuild.amazonaws.com",
-              },
-            },
-            {
-              "Action": "sts:AssumeRole",
-              "Effect": "Allow",
-              "Principal": {
-                "AWS": {
-                  "Fn::Join": [
-                    "",
-                    [
-                      "arn:",
-                      {
-                        "Ref": "AWS::Partition",
-                      },
-                      ":iam::",
-                      {
-                        "Ref": "AWS::AccountId",
-                      },
-                      ":root",
-                    ],
-                  ],
-                },
               },
             },
           ],
@@ -1365,19 +1347,9 @@ exports[`pipeline cdk-assets should be ignored 1`] = `
               "Effect": "Allow",
               "Principal": {
                 "AWS": {
-                  "Fn::Join": [
-                    "",
-                    [
-                      "arn:",
-                      {
-                        "Ref": "AWS::Partition",
-                      },
-                      ":iam::",
-                      {
-                        "Ref": "AWS::AccountId",
-                      },
-                      ":root",
-                    ],
+                  "Fn::GetAtt": [
+                    "CodePipelineRoleCF80F684",
+                    "Arn",
                   ],
                 },
               },
@@ -1738,6 +1710,7 @@ exports[`pipeline cdk-assets should be ignored with stacks deployed in multi-reg
             "Region": "region",
           },
         ],
+        "PipelineType": "V1",
         "RestartExecutionOnUpdate": true,
         "RoleArn": {
           "Fn::GetAtt": [
@@ -1865,7 +1838,7 @@ exports[`pipeline cdk-assets should be ignored with stacks deployed in multi-reg
                     "Name": "Synth_Output",
                   },
                 ],
-                "Name": "FileAsset1",
+                "Name": "Function_Code",
                 "RoleArn": {
                   "Fn::GetAtt": [
                     "CodePipelineCodeBuildActionRole5942A84B",
@@ -2161,7 +2134,7 @@ exports[`pipeline cdk-assets should be ignored with stacks deployed in multi-reg
         "Cache": {
           "Type": "NO_CACHE",
         },
-        "Description": "Pipeline step Stack/Pipeline/Assets/FileAsset1",
+        "Description": "Pipeline step Stack/Pipeline/Assets/Function_Code",
         "EncryptionKey": "alias/aws/s3",
         "Environment": {
           "ComputeType": "BUILD_GENERAL1_SMALL",
@@ -2182,7 +2155,7 @@ exports[`pipeline cdk-assets should be ignored with stacks deployed in multi-reg
   "phases": {
     "install": {
       "commands": [
-        "npm install -g cdk-assets@2"
+        "npm install -g cdk-assets@latest"
       ]
     },
     "build": {
@@ -2207,24 +2180,6 @@ exports[`pipeline cdk-assets should be ignored with stacks deployed in multi-reg
               "Effect": "Allow",
               "Principal": {
                 "Service": "codebuild.amazonaws.com",
-              },
-            },
-            {
-              "Action": "sts:AssumeRole",
-              "Effect": "Allow",
-              "Principal": {
-                "AWS": {
-                  "Fn::Join": [
-                    "",
-                    [
-                      "arn:",
-                      {
-                        "Ref": "AWS::Partition",
-                      },
-                      ":iam::123456789012:root",
-                    ],
-                  ],
-                },
               },
             },
           ],
@@ -2832,15 +2787,9 @@ exports[`pipeline cdk-assets should be ignored with stacks deployed in multi-reg
               "Effect": "Allow",
               "Principal": {
                 "AWS": {
-                  "Fn::Join": [
-                    "",
-                    [
-                      "arn:",
-                      {
-                        "Ref": "AWS::Partition",
-                      },
-                      ":iam::123456789012:root",
-                    ],
+                  "Fn::GetAtt": [
+                    "CodePipelineRoleCF80F684",
+                    "Arn",
                   ],
                 },
               },

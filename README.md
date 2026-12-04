@@ -2,7 +2,7 @@
 
 [![Build Status](https://github.com/hupe1980/jest-cdk-snapshot/workflows/Build/badge.svg)](https://github.com/hupe1980/jest-cdk-snapshot/workflows/Build/badge.svg)
 
-> Jest matcher for cdk cloudformation comparisons.
+> Jest and Vitest matcher for CDK CloudFormation snapshots.
 
 ## Install
 
@@ -10,12 +10,14 @@
 npm i -D jest-cdk-snapshot
 ```
 
-## How to use
+Install your test runner separately. Jest, `jest-snapshot`, and Vitest are optional peers. If your package manager does not expose Jest's copy of `jest-snapshot`, install it explicitly at the same version as Jest. Vitest users do not need either Jest package.
 
-Note that this targets of CDK v2. If you are still using v1 you must use v1 of this library.
+This package targets CDK v2. For CDK v1, use v1 of this library.
+
+## Jest
 
 ```typescript
-import { Stack } from 'aws-cdk-lib/core';
+import { Stack } from 'aws-cdk-lib';
 import { Bucket } from 'aws-cdk-lib/aws-s3';
 import 'jest-cdk-snapshot';
 
@@ -27,6 +29,28 @@ test('default setup', () => {
   expect(stack).toMatchCdkSnapshot();
 });
 ```
+
+## Vitest
+
+Use Vitest `>=4.1.3`. The adapter uses the experimental [`Snapshots.toMatchSnapshot`](https://vitest.dev/guide/snapshot.html#custom-snapshot-matchers) API. CI tests 4.1.3, the latest 4.1 patch, 5.0.0, and the latest stable Vitest release. The peer range allows newer releases, but compatibility is not guaranteed until they pass these checks.
+
+```typescript
+import { Stack } from 'aws-cdk-lib';
+import { Bucket } from 'aws-cdk-lib/aws-s3';
+import { expect, test } from 'vitest';
+import 'jest-cdk-snapshot/vitest';
+
+test('default setup', () => {
+  const stack = new Stack();
+  new Bucket(stack, 'Foo');
+
+  expect(stack).toMatchCdkSnapshot();
+});
+```
+
+Import the adapter in your test or from a Vitest `setupFiles` module. It does not require `globals: true`. For TypeScript, use a module resolution mode that supports package exports, such as `bundler` or `nodenext`.
+
+Both runners support the same matcher options. Vitest writes its own snapshot files and may format them differently from Jest. Run `vitest run -u` to create or update Vitest snapshots explicitly.
 
 ## Ignore Assets
 
