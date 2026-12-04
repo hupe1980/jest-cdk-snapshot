@@ -65,6 +65,25 @@ test("YAML with bootstrap fields", () => {
     ignoreBootstrapVersion: false,
   });
 });
+
+test("pipeline ignores asset contents", () => {
+  const stack = new Stack(undefined, "PipelineStack");
+  const pipeline = new CodePipeline(stack, "Pipeline", {
+    synth: new ShellStep("Synth", {
+      input: CodePipelineSource.connection("owner/repo", "main", {
+        connectionArn: "arn:aws:codeconnections:us-east-1:123456789012:connection/00000000-0000-0000-0000-000000000000",
+      }),
+      commands: ["npm run build"],
+    }),
+  });
+  const stage = new Stage(stack, "AppStage");
+  new Asset(new Stack(stage, "AssetStack"), "FileAsset", {
+    path: "pipeline-asset.txt",
+  });
+  pipeline.addStage(stage);
+
+  expect(stack).toMatchCdkSnapshot({ ignorePipelineAssets: true });
+});
 `;
 
 function testPackage(tarball, runnerSpec) {
@@ -102,9 +121,13 @@ function testPackage(tarball, runnerSpec) {
   const filename = isVitest ? "snapshot.test.mts" : "snapshot.test.js";
   const imports = isVitest
     ? `import { expect, test } from "vitest";
-import { Stack, CfnResource } from "aws-cdk-lib";
+  import { Stack, CfnResource, Stage } from "aws-cdk-lib";
+  import { Asset } from "aws-cdk-lib/aws-s3-assets";
+  import { CodePipeline, CodePipelineSource, ShellStep } from "aws-cdk-lib/pipelines";
 import "jest-cdk-snapshot/vitest";`
-    : `const { Stack, CfnResource } = require("aws-cdk-lib");
+    : `const { Stack, CfnResource, Stage } = require("aws-cdk-lib");
+  const { Asset } = require("aws-cdk-lib/aws-s3-assets");
+  const { CodePipeline, CodePipelineSource, ShellStep } = require("aws-cdk-lib/pipelines");
 require("jest-cdk-snapshot");`;
   writeFileSync(join(consumer, filename), imports + fixture);
 
@@ -139,6 +162,8 @@ require("jest-cdk-snapshot");`;
     TEST_DESCRIPTION: "changed description",
   };
 
+  const pipelineAsset = join(consumer, "pipeline-asset.txt");
+  writeFileSync(pipelineAsset, "original file contents");
   run(cli, [...testArgs, "-u"], consumer, original);
   const created = readFileSync(snapshot, "utf8");
   const [json, yaml] = created.split(/exports\[`YAML/);
@@ -151,7 +176,10 @@ require("jest-cdk-snapshot");`;
     created,
     /[Ss]tackMetadata|[Rr]esourceMetadata|old asset hash/,
   );
+  assert.match(created, /--verbose publish \\?"current_account-current_region\\?"/);
 
+  writeFileSync(pipelineAsset, "changed file contents");
+  run(cli, testArgs, consumer, original);
   run(cli, testArgs, consumer, { ...original, TEST_ASSET: changed.TEST_ASSET });
   const mismatch = run(cli, testArgs, consumer, changed, 1);
   assert.match(mismatch.stdout + mismatch.stderr, /changed description/);

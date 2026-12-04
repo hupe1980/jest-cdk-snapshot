@@ -69,8 +69,18 @@ export type Options = StageSynthesisOptions & {
 
 const currentVersionRegex = /^(.+CurrentVersion[0-9A-F]{8})[0-9a-f]{32}$/;
 const pipelineCdkAssetsRegex =
-  /cdk-assets\s+--path\s+\\"([^\\/]+)\/.+?assets\.json\\"\s+--verbose\s+publish\s+\\"(.+?)\\"/g;
-const matchRegionInAssetRegex = /:(.*)$/;
+  /cdk-assets\s+--path\s+(\\?"|')?([^\\/\s"']+)\/[^\s\\"']+\.assets\.json\1\s+--verbose\s+publish\s+(\\?"|')?([^\s\\"';&|]+)\3/g;
+
+const normalizePipelineAssetCommands = (value: string): string =>
+  value.replace(
+    pipelineCdkAssetsRegex,
+    (_command, _pathQuote, assembly: string, _assetQuote, selector: string) => {
+      const destination = /:(.+)$/.exec(selector)?.[1];
+      const stableDestination =
+        destination?.replace(/-[0-9a-f]{8}$/i, "") ?? "<ASSET_ID>";
+      return `cdk-assets --path "<${assembly}>" --verbose publish "${stableDestination}"`;
+    },
+  );
 
 const maskCurrentVersionRefs = (tree: unknown): void => {
   if (tree == null) {
@@ -117,19 +127,7 @@ const maskPipelineCDKAssets = (tree: unknown): void => {
     for (let i = 0; i < tree.length; i++) {
       const value = tree[i];
       if (typeof value === "string") {
-        const valueMatches = [...value.matchAll(pipelineCdkAssetsRegex)];
-        let currentValue = value;
-        valueMatches.forEach((valueMatch) => {
-          const matchRegion = matchRegionInAssetRegex.exec(valueMatch[2]);
-          const assetID =
-            matchRegion && matchRegion[1] ? matchRegion[1] : "<ASSET_ID>";
-
-          currentValue = currentValue.replace(
-            valueMatch[0],
-            `cdk-assets --path "<${valueMatch[1]}>" --verbose publish "${assetID}"`,
-          );
-        });
-        tree[i] = currentValue;
+        tree[i] = normalizePipelineAssetCommands(value);
       } else if (typeof value === "object") {
         maskPipelineCDKAssets(value);
       }
@@ -137,19 +135,7 @@ const maskPipelineCDKAssets = (tree: unknown): void => {
   } else if (typeof tree === "object") {
     for (const [key, value] of Object.entries(tree)) {
       if (typeof value === "string") {
-        const valueMatches = [...value.matchAll(pipelineCdkAssetsRegex)];
-        let currentValue = value;
-        valueMatches.forEach((valueMatch) => {
-          const matchRegion = matchRegionInAssetRegex.exec(valueMatch[2]);
-          const assetID =
-            matchRegion && matchRegion[1] ? matchRegion[1] : "<ASSET_ID>";
-
-          currentValue = currentValue.replace(
-            valueMatch[0],
-            `cdk-assets --path "<${valueMatch[1]}>" --verbose publish "${assetID}"`,
-          );
-        });
-        tree[key] = currentValue;
+        tree[key] = normalizePipelineAssetCommands(value);
       } else if (typeof value === "object") {
         maskPipelineCDKAssets(value as Record<string, unknown>);
       }

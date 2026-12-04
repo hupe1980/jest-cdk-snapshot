@@ -789,7 +789,7 @@ exports[`pipeline cdk-assets should be ignored 1`] = `
     },
     "build": {
       "commands": [
-        "cdk-assets --path assembly-Default-AppStage/AppStageInnerStack52D6DD56.assets.json --verbose publish 7ecc77636deefb31954ea2e6aadf6d2c361a2943535a678d65f46a8de5e1f503:current_account-current_region-d9dfbc7b"
+        "cdk-assets --path "<assembly-Default-AppStage>" --verbose publish "current_account-current_region""
       ]
     }
   }
@@ -2160,8 +2160,8 @@ exports[`pipeline cdk-assets should be ignored with stacks deployed in multi-reg
     },
     "build": {
       "commands": [
-        "cdk-assets --path assembly-Stack-AppStage/StackAppStageInnerStackregion10F67FD88.assets.json --verbose publish 7ecc77636deefb31954ea2e6aadf6d2c361a2943535a678d65f46a8de5e1f503:current_account-region1-6aacc9a0",
-        "cdk-assets --path assembly-Stack-AppStage/StackAppStageInnerStackregion2B719BD46.assets.json --verbose publish 7ecc77636deefb31954ea2e6aadf6d2c361a2943535a678d65f46a8de5e1f503:current_account-region2-094dc4dc"
+        "cdk-assets --path "<assembly-Stack-AppStage>" --verbose publish "current_account-region1"",
+        "cdk-assets --path "<assembly-Stack-AppStage>" --verbose publish "current_account-region2""
       ]
     }
   }
