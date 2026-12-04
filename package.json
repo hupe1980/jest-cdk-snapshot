@@ -1,6 +1,6 @@
 {
   "name": "jest-cdk-snapshot",
-  "version": "2.3.6",
+  "version": "2.4.0",
   "description": "Jest and Vitest matcher for CDK CloudFormation snapshots.",
   "license": "MIT",
   "repository": {
